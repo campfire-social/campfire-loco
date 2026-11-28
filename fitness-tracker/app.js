@@ -20,9 +20,11 @@ function friendlyDate(dateStr) {
 
 const RING_CIRC = 2 * Math.PI * 52; // matches SVG r=52
 
-// Mack's personal Mon/Wed/Fri curls tracker — not a group-wide feature, no streak.
+// Mack's personal Mon/Wed/Fri curls + suplex flys tracker — not a group-wide
+// feature, no streak.
 const MACK_USER_ID = "bfb3ecf0-a3b0-4bfc-a3c6-ebd4f1f7e11a";
 const CURL_GOAL = 60;
+const SUPLEXFLY_GOAL = 30;
 function isCurlDay(d = new Date()) { return [1, 3, 5].includes(d.getDay()); }
 
 // ---------- State ----------
@@ -33,6 +35,7 @@ const state = {
   spouseName: "",
   todayExercise: "pushup",
   dayDetailExercise: "pushup",
+  curlExercise: "curl",
   dayDetailDate: null,
   todayCompliments: 0,
   dayDetailCompliments: 0,
@@ -256,7 +259,7 @@ async function fetchOwnEntriesRange(startDate, endDate) {
 function groupByDate(rows) {
   const byDate = {};
   for (const r of rows) {
-    const day = (byDate[r.entry_date] ??= { pushup: 0, situp: 0, curl: 0 });
+    const day = (byDate[r.entry_date] ??= { pushup: 0, situp: 0, curl: 0, suplexfly: 0 });
     day[r.activity_type] += r.amount;
   }
   return byDate;
@@ -398,12 +401,13 @@ async function loadTodayTab() {
     fetchStatusForDate(today),
   ]);
   const byDate = groupByDate(rangeRows);
-  const todayTotals = byDate[today] || { pushup: 0, situp: 0, curl: 0 };
+  const todayTotals = byDate[today] || { pushup: 0, situp: 0, curl: 0, suplexfly: 0 };
 
   const showCurls = state.session.user.id === MACK_USER_ID && isCurlDay();
   $("ring-curl-col").classList.toggle("hidden", !showCurls);
+  $("ring-suplexfly-col").classList.toggle("hidden", !showCurls);
   $("curl-card").classList.toggle("hidden", !showCurls);
-  $("rings-card").classList.toggle("three-up", showCurls);
+  $("rings-card").classList.toggle("four-up", showCurls);
 
   renderRings(todayTotals, showCurls);
   $("streak-num").textContent = countDaysCompleted(byDate, state.pushupGoal);
@@ -451,6 +455,11 @@ function renderRings(totals, showCurls) {
     const curlPct = Math.min(1, totals.curl / CURL_GOAL);
     $("ring-curl").style.strokeDasharray = `${curlPct * RING_CIRC} ${RING_CIRC}`;
     updateRingCompletion("curl", totals.curl >= CURL_GOAL);
+
+    $("today-suplexflys").textContent = totals.suplexfly;
+    const suplexflyPct = Math.min(1, totals.suplexfly / SUPLEXFLY_GOAL);
+    $("ring-suplexfly").style.strokeDasharray = `${suplexflyPct * RING_CIRC} ${RING_CIRC}`;
+    updateRingCompletion("suplexfly", totals.suplexfly >= SUPLEXFLY_GOAL);
   }
 }
 
@@ -527,7 +536,7 @@ function renderEntryList(listEl, emptyEl, entries) {
   for (const entry of entries) {
     const li = document.createElement("li");
     const time = new Date(entry.created_at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-    const labels = { pushup: "Push-ups", situp: "Sit-ups", curl: "Curls" };
+    const labels = { pushup: "Push-ups", situp: "Sit-ups", curl: "Curls", suplexfly: "Suplex Flys" };
     const dotClass = entry.activity_type === "pushup" ? "" : entry.activity_type;
     li.innerHTML = `
       <span class="entry-dot ${dotClass}"></span>
@@ -557,18 +566,20 @@ function wireExerciseSwitch(containerId, onChange) {
 }
 wireExerciseSwitch("today-switch", (ex) => { state.todayExercise = ex; });
 wireExerciseSwitch("day-detail-switch", (ex) => { state.dayDetailExercise = ex; });
+wireExerciseSwitch("curl-switch", (ex) => { state.curlExercise = ex; });
 
 // Quick-add buttons (Today tab + Day detail tab share this handler)
 document.addEventListener("click", async (e) => {
   const btn = e.target.closest(".quick-btn");
   if (!btn) return;
   const isDayDetail = btn.closest("#day-detail-grid");
-  const isCurl = btn.closest("#curl-grid");
-  const activityType = isCurl ? "curl" : (isDayDetail ? state.dayDetailExercise : state.todayExercise);
+  const isCurlGrid = btn.closest("#curl-grid");
+  const activityType = isCurlGrid ? state.curlExercise : (isDayDetail ? state.dayDetailExercise : state.todayExercise);
   const targetDate = isDayDetail ? state.dayDetailDate : todayStr();
   let amount;
   if (btn.dataset.custom) {
-    const label = activityType === "situp" ? "sit-ups" : activityType === "curl" ? "curls" : "push-ups";
+    const labels = { situp: "sit-ups", curl: "curls", suplexfly: "suplex flys" };
+    const label = labels[activityType] || "push-ups";
     const raw = prompt(`How many ${label}?`);
     if (raw === null) return;
     amount = parseInt(raw, 10);

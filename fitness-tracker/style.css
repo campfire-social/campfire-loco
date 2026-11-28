@@ -29,6 +29,7 @@
   --track: #ede8d6;
   --accent: #b64500;
   --curl: #9c7a2e;
+  --suplexfly: #2f6f5e;
   --rule: rgba(0, 0, 0, 0.14);
   --on-accent: #ffffff;
   --on-fg: #ffffff;
@@ -58,6 +59,7 @@
     --track: #2b2823;
     --accent: #b64500;
     --curl: #c99f3e;
+    --suplexfly: #4f9c86;
     --rule: rgba(230, 224, 200, 0.14);
     --on-accent: #0a0908;
     --on-fg: #0a0908;
@@ -335,15 +337,10 @@ button, input {
 .ring-wrap { position: relative; width: 118px; height: 118px; }
 .ring-wrap svg { width: 118px; height: 118px; transform: rotate(-90deg); }
 
-/* Shrinks the rings so three fit the row (push-ups/sit-ups/curls) without
-   overflowing on a phone-width screen. */
-.rings-card.three-up { padding: 18px 12px; gap: 8px; }
-.rings-card.three-up .ring-wrap,
-.rings-card.three-up .ring-wrap svg { width: 92px; height: 92px; }
-.rings-card.three-up .ring-count { font-size: 24px; }
-.rings-card.three-up .ring-goal { font-size: 10px; }
-.rings-card.three-up .ring-goal-complete { font-size: 8px; max-width: 46px; }
-.rings-card.three-up .ring-name { font-size: 12px; }
+/* Wraps into a 2x2 grid for all four rings (push-ups/sit-ups/curls/suplex
+   flys) instead of shrinking everything to fit one row. */
+.rings-card.four-up { flex-wrap: wrap; row-gap: 18px; }
+.rings-card.four-up .ring-col { flex: 0 0 calc(50% - 6px); }
 
 .ring-track { fill: none; stroke: var(--track); stroke-width: 10; }
 .ring-value {
@@ -356,6 +353,7 @@ button, input {
 .ring-value.pushup { stroke: var(--accent); }
 .ring-value.situp { stroke: var(--fg); }
 .ring-value.curl { stroke: var(--curl); }
+.ring-value.suplexfly { stroke: var(--suplexfly); }
 
 .ring-center {
   position: absolute;
@@ -407,9 +405,14 @@ button, input {
   0%, 100% { filter: drop-shadow(0 0 0 transparent); }
   50% { filter: drop-shadow(0 0 6px var(--curl)); }
 }
+@keyframes glow-pulse-suplexfly {
+  0%, 100% { filter: drop-shadow(0 0 0 transparent); }
+  50% { filter: drop-shadow(0 0 6px var(--suplexfly)); }
+}
 .ring-value.pushup.complete { animation: glow-pulse-accent 1.8s ease-in-out infinite; }
 .ring-value.situp.complete { animation: glow-pulse-fg 1.8s ease-in-out infinite; }
 .ring-value.curl.complete { animation: glow-pulse-curl 1.8s ease-in-out infinite; }
+.ring-value.suplexfly.complete { animation: glow-pulse-suplexfly 1.8s ease-in-out infinite; }
 
 /* ---------- Quick-add card ---------- */
 
@@ -586,6 +589,7 @@ button, input {
 .entry-dot { width: 6px; height: 6px; flex-shrink: 0; background: var(--accent); }
 .entry-dot.situp { background: var(--fg); }
 .entry-dot.curl { background: var(--curl); }
+.entry-dot.suplexfly { background: var(--suplexfly); }
 
 .entry-delta {
   font-family: var(--font-sans);

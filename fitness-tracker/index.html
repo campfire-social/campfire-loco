@@ -111,6 +111,20 @@
             </div>
             <span class="ring-name">Curls</span>
           </div>
+          <div class="ring-col hidden" id="ring-suplexfly-col">
+            <div class="ring-wrap" id="ring-suplexfly-wrap">
+              <svg viewBox="0 0 120 120">
+                <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+                <circle class="ring-value suplexfly" id="ring-suplexfly" cx="60" cy="60" r="52"></circle>
+              </svg>
+              <div class="ring-center">
+                <span class="ring-count" id="today-suplexflys">0</span>
+                <span class="ring-goal" id="ring-suplexfly-goal">of <span id="goal-suplexflys">30</span></span>
+                <span class="ring-goal-complete hidden" id="ring-suplexfly-complete">Goal complete!</span>
+              </div>
+            </div>
+            <span class="ring-name">Suplex Flys</span>
+          </div>
         </div>
 
         <div class="card">
@@ -129,7 +143,10 @@
         </div>
 
         <div class="card hidden" id="curl-card">
-          <span class="card-title">Curls &mdash; Mon/Wed/Fri</span>
+          <div class="exercise-switch" id="curl-switch">
+            <button type="button" class="active" data-exercise="curl">Curls</button>
+            <button type="button" data-exercise="suplexfly">Suplex Flys</button>
+          </div>
           <div class="quick-grid" id="curl-grid">
             <button class="quick-btn fill" data-amount="10">+10</button>
             <button class="quick-btn fill" data-amount="15">+15</button>
